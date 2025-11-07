@@ -1,0 +1,84 @@
+const readline = require('readline-sync');
+
+function inputLahan() {
+  const baris = readline.questionInt("Masukkan jumlah baris lahan: ");
+  const kolom = readline.questionInt("Masukkan jumlah kolom lahan: ");
+  console.log("\nGunakan nilai: subur / kering / tandus");
+
+  let lahan = [];
+  for (let i = 0; i < baris; i++) {
+    lahan[i] = [];
+    for (let j = 0; j < kolom; j++) {
+      let kondisi;
+      do {
+        kondisi = readline.question(`Masukkan kondisi petak [${i + 1},${j + 1}]: `).toLowerCase();
+      } while (!["subur", "kering", "tandus"].includes(kondisi));
+      lahan[i][j] = kondisi;
+    }
+  }
+  return lahan;
+}
+
+function inputCuaca() {
+  console.log("\nINPUT DATA CUACA");
+  let suhu = readline.questionFloat("Masukkan suhu (°C): ");
+  let kelembapan = readline.questionFloat("Masukkan kelembapan (%): ");
+  let kecepatanAngin = readline.questionFloat("Masukkan kecepatan angin (km/h): ");
+  return { suhu, kelembapan, kecepatanAngin };
+}
+
+function kelolaLahan(lahan, cuaca) {
+  let totalSubur = 0;
+  let totalDitanami = 0;
+
+  console.log("\n=== KONDISI AWAL LAHAN ===");
+  console.table(lahan);
+
+  for (let i = 0; i < lahan.length; i++) {
+    let baris = lahan[i];
+    let jumlahSubur = 0;
+
+    for (let j = 0; j < baris.length; j++) {
+      if (baris[j] === "subur") jumlahSubur++;
+    }
+
+    if (jumlahSubur < baris.length / 2) {
+      for (let j = 0; j < baris.length; j++) {
+        lahan[i][j] = "kering";
+      }
+    } else {
+      totalSubur += jumlahSubur;
+    }
+  }
+
+  console.log("\n=== KONDISI LAHAN SETELAH DIKELOLA ===");
+  console.table(lahan);
+
+  let cocok =
+    cuaca.suhu >= 20 && cuaca.suhu <= 30 &&
+    cuaca.kelembapan > 50 &&
+    cuaca.kecepatanAngin < 15;
+
+  console.log("\n=== HASIL AKHIR ===");
+  console.log("Total petak subur:", totalSubur);
+  if (cocok) {
+    totalDitanami = totalSubur;
+    console.log("Total petak yang ditanami:", totalDitanami);
+    console.log("Cuaca cocok untuk bercocok tanam ✅");
+  } else {
+    console.log("Total petak yang ditanami:", 0);
+    console.log("Cuaca tidak cocok untuk bercocok tanam ⚠️");
+  }
+}
+
+console.log("=== SISTEM MANAJEMEN LAHAN PERKEBUNAN CERDAS ===");
+const lahan = inputLahan();
+const cuaca = inputCuaca();
+kelolaLahan(lahan, cuaca);
+
+// Anggota Kelompok 2
+// Siti Farda Sya'bani
+// Ari Rizal Zalaludin
+// M. Faturahman Nur Maulidin
+// Sri Intan Safitri
+// Nicolas Pranandi Dermawan
